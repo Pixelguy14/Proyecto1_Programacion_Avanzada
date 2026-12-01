@@ -33,6 +33,7 @@ constexpr float kMissVolume = 0.55f;
 constexpr float kGameOverVolume = 0.75f;
 
 /// Ráfaga de jugo al cortar una fruta.
+// El jugo se genera en todas direcciones, con velocidad y tamaño aleatorios.
 constexpr int kJuiceParticles = 14;
 constexpr float kJuiceSpeedMin = 90.0f;
 constexpr float kJuiceSpeedMax = 360.0f;
@@ -44,6 +45,7 @@ constexpr float kJuiceGravityScale = 0.85f;
 constexpr float kJuiceDrag = 0.8f;
 
 /// Explosión al cortar una bomba.
+// El efecto es más grande y más rápido que el jugo, con chispas y humo.
 constexpr int kExplosionParticles = 24;
 constexpr float kExplosionSpeedMin = 220.0f;
 constexpr float kExplosionSpeedMax = 680.0f;
@@ -67,7 +69,7 @@ GameSession::GameSession(const Input& input, float screenWidth, float screenHeig
       m_height(screenHeight),
       m_spawner(screenWidth, screenHeight),
       m_blade(input),
-      m_assets(assets) {
+      m_assets(assets) { // Inicializa la sesión de juego con el ancho y alto de la pantalla, el generador de frutas, la espada controlada por el jugador y el administrador de recursos, preparando la partida para su ejecución.
     m_objects.reserve(64);
     m_particles.reserve(256);
 
@@ -76,6 +78,7 @@ GameSession::GameSession(const Input& input, float screenWidth, float screenHeig
     m_rng.seed(seed);
 }
 
+// Reinicia la sesión de juego a su estado inicial.
 void GameSession::reset() {
     m_objects.clear();
     m_particles.clear();
@@ -87,6 +90,7 @@ void GameSession::reset() {
     m_spawner = Spawner(m_width, m_height);
 }
 
+// Actualiza la sesión de juego, generando frutas, moviendo objetos y procesando cortes.
 void GameSession::update(float dt) {
     if (m_gameOver) {
         return;
@@ -130,14 +134,13 @@ int GameSession::sliceFruits() {
     GameObjectList halves;
     int sliced = 0;
 
-    for (auto& object : m_objects) {
+    for (auto& object : m_objects) { // Itera sobre todos los objetos en la sesión de juego, verificando si son frutas activas y si han sido cortadas por la espada del jugador, generando mitades de fruta y efectos visuales y sonoros según corresponda.
         auto* fruit = dynamic_cast<Fruit*>(object.get());
         if (fruit == nullptr || !fruit->hasFlag(FruitFlag::kActive)) {
             continue;
         }
 
-        const Blade::CutResult cut = m_blade.cutAt(fruit->position(),
-                                                   fruit->radius() * kCutRadiusFactor);
+        const Blade::CutResult cut = m_blade.cutAt(fruit->position(), fruit->radius() * kCutRadiusFactor); // Verifica si la espada ha cortado la fruta, calculando si alguno de los segmentos de la estela de la espada intersecta con el círculo que representa la fruta, considerando un margen adicional en el radio para hacer el corte más indulgente.
         if (!cut.hit) {
             continue;
         }
@@ -196,7 +199,7 @@ void GameSession::removeDeadObjects() {
         return !object->isAlive();
     };
     m_objects.erase(std::remove_if(m_objects.begin(), m_objects.end(), isDead),
-                    m_objects.end());
+                    m_objects.end()); // Elimina de la lista de objetos todos aquellos que ya no están vivos, utilizando un predicado que verifica el estado de cada objeto y aplicando `std::remove_if` seguido de `erase` para limpiar la lista de manera eficiente.
 }
 
 void GameSession::updateParticles(float dt) {
@@ -211,7 +214,7 @@ void GameSession::removeDeadParticles() {
         return !particle->isAlive();
     };
     m_particles.erase(std::remove_if(m_particles.begin(), m_particles.end(), isDead),
-                      m_particles.end());
+                      m_particles.end()); // Elimina de la lista de partículas todas aquellas que ya no están vivas, utilizando un predicado que verifica el estado de cada partícula y aplicando `std::remove_if` seguido de `erase` para limpiar la lista de manera eficiente.
 }
 
 void GameSession::emitJuice(const Vector2D<float>& origin, const glm::vec3& color,
@@ -226,7 +229,7 @@ void GameSession::emitJuice(const Vector2D<float>& origin, const glm::vec3& colo
         const Vector2D<float> velocity{
             std::cos(angle) * speed,
             std::sin(angle) * speed,
-        };
+        }; // Calcula la velocidad inicial de cada partícula de jugo generada al cortar una fruta, eligiendo un ángulo aleatorio entre 0 y 2π y una velocidad aleatoria dentro del rango definido por `kJuiceSpeedMin` y `kJuiceSpeedMax`, y luego descomponiendo esa velocidad en componentes X e Y utilizando funciones trigonométricas para determinar la dirección en la que se moverá la partícula.
 
         const float particleRadius =
             radius * randomFloat(kJuiceRadiusMinFactor, kJuiceRadiusMaxFactor);
@@ -238,7 +241,7 @@ void GameSession::emitJuice(const Vector2D<float>& origin, const glm::vec3& colo
             std::min(color.r * tint, 1.0f),
             std::min(color.g * tint, 1.0f),
             std::min(color.b * tint, 1.0f),
-        };
+        }; // Calcula el color de cada partícula de jugo generada al cortar una fruta, aplicando un factor de tinte aleatorio entre 0.80 y 1.12 a cada componente RGB del color base de la fruta, asegurándose de que los valores resultantes no excedan 1.0 para mantenerlos dentro del rango válido de colores, lo que permite que la ráfaga de jugo tenga variaciones sutiles en su apariencia y no se vea uniforme.
 
         m_particles.push_back(std::make_unique<Particle>(
             origin, velocity, particleRadius, lifetime, particleColor,
@@ -257,7 +260,7 @@ void GameSession::emitExplosion(const Vector2D<float>& origin, float radius) {
         const Vector2D<float> velocity{
             std::cos(angle) * speed,
             std::sin(angle) * speed,
-        };
+        }; // Calcula la velocidad inicial de cada partícula generada al cortar una bomba, eligiendo un ángulo aleatorio entre 0 y 2π y una velocidad aleatoria dentro del rango definido por `kExplosionSpeedMin` y `kExplosionSpeedMax`, y luego descomponiendo esa velocidad en componentes X e Y utilizando funciones trigonométricas para determinar la dirección en la que se moverá la partícula, creando un efecto visual de explosión más grande y rápido que el jugo de fruta.
 
         const float particleRadius =
             radius * randomFloat(kExplosionRadiusMinFactor, kExplosionRadiusMaxFactor);
@@ -300,6 +303,6 @@ void GameSession::render(Renderer& renderer) {
 }
 
 float GameSession::randomFloat(float min, float max) {
-    std::uniform_real_distribution<float> distribution(min, max);
+    std::uniform_real_distribution<float> distribution(min, max); // Crea una distribución uniforme de números flotantes en el rango [min, max), lo que significa que cada valor dentro de este rango tiene la misma probabilidad de ser elegido.
     return distribution(m_rng);
 }

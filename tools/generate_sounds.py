@@ -6,7 +6,7 @@ Uso:
 
 Los archivos resultantes son WAV PCM mono, 16 bits, 44.1 kHz y se escriben en
 `src/graphics/assets/sounds/`. La síntesis usa solo la biblioteca estándar de
-Python (sin numpy) y es determinista: los mismos parámetros producen los mismos
+Python y es determinista: los mismos parámetros producen los mismos
 archivos. Los efectos son de dominio público.
 """
 
@@ -123,7 +123,7 @@ def make_miss() -> list[float]:
 
 
 def make_gameover() -> list[float]:
-    """Motivo descendente G4–E4–C4–G3 con drone: fin de partida."""
+    """Motivo descendente G4-E4-C4-G3 con drone: fin de partida."""
     duration = 1.20
     count = int(SR * duration)
     notes = [(0.00, 392.0), (0.22, 329.63), (0.44, 261.63), (0.66, 196.0)]

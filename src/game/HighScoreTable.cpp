@@ -156,7 +156,7 @@ int HighScoreTable::add(int score, const std::string& name) {
     const auto position = std::find_if(
         m_entries.begin(), m_entries.end(),
         [score](const Entry& existing) { return score > existing.score; });
-    const int rank = static_cast<int>(std::distance(m_entries.begin(), position));
+    const int rank = static_cast<int>(std::distance(m_entries.begin(), position)); // Calcula el rango del nuevo récord en la lista de puntuaciones, determinando la posición en la que se debe insertar el nuevo registro para mantener el orden descendente de puntuaciones y convirtiendo esa posición en un índice entero que representa el rango del jugador.
 
     m_entries.insert(position, entry);
     if (m_entries.size() > kMaxEntries) {
@@ -176,7 +176,7 @@ std::string HighScoreTable::sanitizeName(const std::string& name) {
         }
         const unsigned char value = static_cast<unsigned char>(character);
         if (std::isalnum(value) != 0 || character == ' ') {
-            result.push_back(static_cast<char>(std::toupper(value)));
+            result.push_back(static_cast<char>(std::toupper(value))); // Convierte el carácter a mayúscula y lo agrega al nombre resultante si es alfanumérico o un espacio, asegurando que el nombre del jugador cumpla con las restricciones de formato y longitud establecidas por el juego.
         }
     }
 

@@ -187,6 +187,7 @@ bool TextRenderer::buildResources(int screenWidth, int screenHeight) {
         return false;
     }
 
+    // Obtiene las ubicaciones de los uniformes del shader program para poder establecer sus valores más adelante. Se buscan los uniformes "uProjection" (matriz de proyección), "uColor" (color del texto) y "uAtlas" (sampler de la textura del atlas).
     m_projectionLocation = glGetUniformLocation(m_program, "uProjection");
     m_colorLocation = glGetUniformLocation(m_program, "uColor");
     m_samplerLocation = glGetUniformLocation(m_program, "uAtlas");
@@ -206,6 +207,7 @@ bool TextRenderer::buildResources(int screenWidth, int screenHeight) {
     glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
     glBufferData(GL_ARRAY_BUFFER, 0, nullptr, GL_DYNAMIC_DRAW);
 
+    // Configura los atributos de vértice: posición (x, y) y coordenadas de textura (u, v). Se utiliza un stride de 4 floats por vértice, y se habilitan los atributos de posición y textura para que puedan ser utilizados en el shader program.
     const auto stride = static_cast<GLsizei>(kTextFloatsPerVertex * sizeof(float));
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, stride, nullptr);
     glEnableVertexAttribArray(0);
@@ -223,6 +225,7 @@ bool TextRenderer::buildAtlas(int pixelSize) {
         return false;
     }
 
+    // Calcula el tamaño del atlas en píxeles, considerando que cada celda es 1.5 veces el tamaño de píxel de la fuente y que hay un margen interior (padding) en cada celda para acomodar ascendentes, descendentes y acentos. Se reserva un vector de bytes para almacenar los datos del atlas, inicializado a cero (fondo transparente).
     const int cellSize = (pixelSize * 3) / 2;
     m_atlasWidth = kAtlasColumns * cellSize;
     m_atlasHeight = kAtlasRows * cellSize;
@@ -264,6 +267,7 @@ bool TextRenderer::buildAtlas(int pixelSize) {
             std::copy(sourceRow, sourceRow + width, atlas.begin() + destination);
         }
 
+        // Almacena la información del glifo en la estructura Glyph correspondiente al código ASCII del carácter. Se guardan el ancho, alto, desplazamiento (bearing), avance (advance) y las coordenadas de textura (u0, v0, u1, v1) dentro del atlas para poder renderizar el glifo correctamente más adelante.
         Glyph& glyph = m_glyphs[static_cast<std::size_t>(code)];
         glyph.width = static_cast<float>(width);
         glyph.height = static_cast<float>(height);
@@ -324,6 +328,7 @@ float TextRenderer::textWidth(const std::string& text, float scale) const {
     float widestLine = 0.0f;
     float lineWidth = 0.0f;
 
+    // Itera sobre cada carácter del texto, calculando el ancho de cada línea y actualizando el ancho máximo encontrado. Si se encuentra un salto de línea ('\n'), se compara el ancho de la línea actual con el ancho máximo y se reinicia el ancho de la línea para la siguiente línea.
     for (char character : text) {
         if (character == '\n') {
             widestLine = std::max(widestLine, lineWidth);
@@ -353,6 +358,7 @@ void TextRenderer::drawText(const std::string& text, const glm::vec2& topLeft, f
     float penX = topLeft.x;
     float baseline = topLeft.y - m_ascent * scale;
 
+    // Itera sobre cada carácter del texto, calculando la posición de cada glifo y generando los vértices correspondientes para formar quads texturizados. Si se encuentra un salto de línea ('\n'), se reinicia la posición horizontal (penX) y se ajusta la línea base (baseline) hacia abajo según la altura de línea y el factor de escala.
     for (char character : text) {
         if (character == '\n') {
             penX = topLeft.x;

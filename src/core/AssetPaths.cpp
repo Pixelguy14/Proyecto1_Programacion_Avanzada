@@ -54,7 +54,7 @@ std::string AssetPaths::resolve(const std::string& relativePath) {
     for (const std::string& root : roots) {
         const std::string candidate = root + relativePath;
         if (fileExists(candidate)) {
-            return candidate;
+            return candidate; // Si se encontró un archivo válido devuelve la ruta completa.
         }
     }
 

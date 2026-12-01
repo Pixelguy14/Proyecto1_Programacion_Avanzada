@@ -14,10 +14,10 @@ bool Input::attach(GLFWwindow* window, int windowHeight) {
 
     // El user pointer permite que los callbacks estáticos lleguen a esta instancia.
     glfwSetWindowUserPointer(window, this);
-    glfwSetCursorPosCallback(window, &Input::cursorPositionCallback);
-    glfwSetMouseButtonCallback(window, &Input::mouseButtonCallback);
-    glfwSetKeyCallback(window, &Input::keyCallback);
-    glfwSetCharCallback(window, &Input::charCallback);
+    glfwSetCursorPosCallback(window, &Input::cursorPositionCallback); // Recibe el evento de movimiento del mouse
+    glfwSetMouseButtonCallback(window, &Input::mouseButtonCallback); // Recibe el evento de presionar botones del mouse
+    glfwSetKeyCallback(window, &Input::keyCallback); // Recibe el evento de presionar teclas
+    glfwSetCharCallback(window, &Input::charCallback); // Para recibir texto de entrada, no solo el registro de tecla.
 
     // La estela de la espada sustituye al cursor del sistema.
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
@@ -33,7 +33,7 @@ bool Input::attach(GLFWwindow* window, int windowHeight) {
 void Input::cursorPositionCallback(GLFWwindow* window, double xPos, double yPos) {
     auto* input = static_cast<Input*>(glfwGetWindowUserPointer(window));
     if (input != nullptr) {
-        input->setMousePosition(xPos, yPos);
+        input->setMousePosition(xPos, yPos); // Actualiza la posición del mouse en la instancia de Input
     }
 }
 
@@ -44,7 +44,7 @@ void Input::mouseButtonCallback(GLFWwindow* window, int button, int action, int 
 
     auto* input = static_cast<Input*>(glfwGetWindowUserPointer(window));
     if (input != nullptr) {
-        input->m_mouseDown = (action == GLFW_PRESS);
+        input->m_mouseDown = (action == GLFW_PRESS); // Actualiza el estado del botón izquierdo del mouse en la instancia de Input
     }
 }
 
@@ -56,7 +56,7 @@ void Input::keyCallback(GLFWwindow* window, int key, int /*scancode*/, int actio
 
     auto* input = static_cast<Input*>(glfwGetWindowUserPointer(window));
     if (input != nullptr) {
-        input->m_keysPressed[static_cast<std::size_t>(key)] = true;
+        input->m_keysPressed[static_cast<std::size_t>(key)] = true; // Marca la tecla como presionada en la instancia de Input
     }
 }
 
@@ -67,12 +67,13 @@ void Input::charCallback(GLFWwindow* window, unsigned int codepoint) {
 
     auto* input = static_cast<Input*>(glfwGetWindowUserPointer(window));
     if (input != nullptr) {
-        input->m_textInput.push_back(static_cast<char>(codepoint));
+        input->m_textInput.push_back(static_cast<char>(codepoint)); // Agrega el carácter ingresado a la lista de entrada de texto en la instancia de Input
     }
 }
 
 void Input::setMousePosition(double x, double y) {
     // GLFW usa origen arriba-izquierda; el juego usa origen abajo-izquierda.
+    // Se invierte la coordenada y para que coincida con el sistema de coordenadas del juego.
     m_mousePosition = Vector2D<float>{
         static_cast<float>(x),
         static_cast<float>(m_windowHeight) - static_cast<float>(y),

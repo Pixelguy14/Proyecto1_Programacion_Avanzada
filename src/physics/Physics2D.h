@@ -8,13 +8,13 @@
  *   Fruit::update() / FruitHalf::update()
  *     └── Physics2D::integrate()          (traduce aceleración → posición)
  *
- * `PhysicsBody` solo guarda el estado cinemático; no sabe dibujar ni conoce
+ * `PhysicsBody` solo guarda el estado; no sabe dibujar ni conoce
  * la pantalla. Usa `Vector2D<float>` (la clase del proyecto) para que toda la
  * simulación comparta el mismo tipo de vector; GLM queda para el renderer.
  *
  * ## Integración de Euler semi-implícita
  * Se actualiza primero la velocidad y después la posición con la velocidad ya
- * actualizada (ver *The Nature of Code*, cap. 2.6):
+ * actualizada:
  * @code
  *   velocity += acceleration * dt;
  *   position += velocity * dt;

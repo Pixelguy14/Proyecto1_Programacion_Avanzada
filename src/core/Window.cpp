@@ -62,7 +62,7 @@ bool Window::createWindow() {
 
     m_window = glfwCreateWindow(m_width, m_height, m_title.c_str(), nullptr, nullptr);
     if (m_window == nullptr) {
-        std::cerr << "[Window] Failed to create GLFW window" << std::endl;
+        std::cerr << "[Window] Failed to create GLFW window" << std::endl; // Mensaje si la ventana no se pudo crear
         return false;
     }
 
@@ -85,7 +85,7 @@ void Window::pollEvents() {
 }
 
 float Window::updateDeltaTime() {
-    const float current = static_cast<float>(glfwGetTime());
+    const float current = static_cast<float>(glfwGetTime()); // Obtiene el tiempo actual en segundos desde que se inició GLFW
     const float dt = current - m_lastTime;
     m_lastTime = current;
     return dt;
@@ -103,7 +103,7 @@ void Window::swapBuffers() {
 
 void Window::clear() {
     glClearColor(kClearR, kClearG, kClearB, kClearA);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); // Limpia el buffer de color y el buffer de profundidad para preparar la siguiente imagen a renderizar
 }
 
 void Window::requestClose() {
@@ -112,6 +112,7 @@ void Window::requestClose() {
     }
 }
 
+// Finaliza la ventana y libera los recursos asociados.
 void Window::terminate() {    if (m_window != nullptr) {
         glfwDestroyWindow(m_window);
         m_window = nullptr;

@@ -178,7 +178,7 @@ unsigned int compileShader(const char* source, unsigned int type) {
 
     int success = GL_FALSE;
     glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
-    if (success == GL_FALSE) {
+    if (success == GL_FALSE) { // Verifica si la compilación del shader fue exitosa. Si no lo fue, obtiene el log de errores y lo imprime en la salida estándar de error, luego elimina el shader y devuelve 0 para indicar que hubo un fallo en la compilación.
         char log[512];
         glGetShaderInfoLog(shader, sizeof(log), nullptr, log);
         std::cerr << "[Renderer] Shader compile error: " << log << std::endl;
@@ -201,7 +201,7 @@ unsigned int linkProgram(unsigned int vertexShader, unsigned int fragmentShader)
     glLinkProgram(program);
 
     int success = GL_FALSE;
-    glGetProgramiv(program, GL_LINK_STATUS, &success);
+    glGetProgramiv(program, GL_LINK_STATUS, &success); // obtiene el estado de enlace del programa. Si el enlace falla, obtiene el log de errores y lo imprime en la salida estándar de error, luego elimina el programa y devuelve 0 para indicar que hubo un fallo en el enlace.
     if (success == GL_FALSE) {
         char log[512];
         glGetProgramInfoLog(program, sizeof(log), nullptr, log);
@@ -219,18 +219,18 @@ unsigned int linkProgram(unsigned int vertexShader, unsigned int fragmentShader)
  * @return ID del shader program, o 0 si algo falló.
  */
 unsigned int createProgram(const char* vertexSrc, const char* fragmentSrc) {
-    const unsigned int vertexShader = compileShader(vertexSrc, GL_VERTEX_SHADER);
+    const unsigned int vertexShader = compileShader(vertexSrc, GL_VERTEX_SHADER); // Compila el vertex shader y verifica si la compilación fue exitosa. Si falla, devuelve 0 para indicar que hubo un fallo en la compilación del vertex shader.
     if (vertexShader == 0) {
         return 0;
     }
 
-    const unsigned int fragmentShader = compileShader(fragmentSrc, GL_FRAGMENT_SHADER);
+    const unsigned int fragmentShader = compileShader(fragmentSrc, GL_FRAGMENT_SHADER); // Compila el fragment shader y verifica si la compilación fue exitosa. Si falla, elimina el vertex shader previamente compilado y devuelve 0 para indicar que hubo un fallo en la compilación del fragment shader.
     if (fragmentShader == 0) {
         glDeleteShader(vertexShader);
         return 0;
     }
 
-    const unsigned int program = linkProgram(vertexShader, fragmentShader);
+    const unsigned int program = linkProgram(vertexShader, fragmentShader); // Enlaza el vertex y fragment shader compilados en un programa de shader. Si el enlace falla, elimina ambos shaders y devuelve 0 para indicar que hubo un fallo en el enlace del programa.
     glDeleteShader(vertexShader);
     glDeleteShader(fragmentShader);
     return program;
@@ -243,13 +243,13 @@ unsigned int createProgram(const char* vertexSrc, const char* fragmentSrc) {
  * @param vbo      VBO de salida.
  */
 void uploadMesh(const std::vector<float>& vertices, unsigned int& vao, unsigned int& vbo) {
-    glGenVertexArrays(1, &vao);
-    glGenBuffers(1, &vbo);
+    glGenVertexArrays(1, &vao); // Genera un VAO nuevo. VAO =  Vertex Array Object, que almacena el estado de los atributos de vértice y las configuraciones de los buffers asociados.
+    glGenBuffers(1, &vbo);      // Genera un VBO nuevo. BVO = Vertex Buffer Object, que almacena los datos de los vértices en la memoria de la GPU para su uso en el pipeline gráfico.
 
-    glBindVertexArray(vao);
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBindVertexArray(vao); // Vincula el VAO para configurar sus atributos de vértice.
+    glBindBuffer(GL_ARRAY_BUFFER, vbo); // Vincula el VBO para subir los datos de vértices a la GPU.
     glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(vertices.size() * sizeof(float)),
-                 vertices.data(), GL_STATIC_DRAW);
+                 vertices.data(), GL_STATIC_DRAW); // Carga los datos de vértices en el VBO
 
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), nullptr);
     glEnableVertexAttribArray(0);
@@ -276,16 +276,16 @@ void uploadTextureQuad(unsigned int& vao, unsigned int& vbo) {
     glGenBuffers(1, &vbo);
 
     glBindVertexArray(vao);
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo); // Vincula el VBO para subir los datos de vértices a la GPU.
     glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(vertices.size() * sizeof(float)),
-                 vertices.data(), GL_STATIC_DRAW);
+                 vertices.data(), GL_STATIC_DRAW); // Carga los datos de vértices en el VBO
 
     constexpr int kFloatsPerVertex = 4;
     const auto stride = static_cast<GLsizei>(kFloatsPerVertex * sizeof(float));
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, stride, nullptr);
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, stride,
-                          reinterpret_cast<const void*>(2 * sizeof(float)));
+                          reinterpret_cast<const void*>(2 * sizeof(float))); // Configura el segundo atributo de vértice para las coordenadas de textura, indicando que los datos comienzan después de los primeros dos floats (x, y) en cada vértice, y habilita este atributo para que pueda ser utilizado en el shader.
     glEnableVertexAttribArray(1);
     glBindVertexArray(0);
 }
@@ -299,12 +299,12 @@ void uploadTextureQuad(unsigned int& vao, unsigned int& vbo) {
  */
 std::vector<float> makeUnitCircleVertices() {
     std::vector<float> vertices;
-    vertices.reserve(static_cast<std::size_t>(kCircleSegments + 2) * 2);
+    vertices.reserve(static_cast<std::size_t>(kCircleSegments + 2) * 2); // Reserva espacio para los vértices del círculo.
 
     vertices.push_back(0.0f);
     vertices.push_back(0.0f);
 
-    for (int i = 0; i <= kCircleSegments; ++i) {
+    for (int i = 0; i <= kCircleSegments; ++i) { // Genera los vértices de la circunferencia.
         const float angle = 2.0f * kPi * static_cast<float>(i)
                             / static_cast<float>(kCircleSegments);
         vertices.push_back(std::cos(angle));
@@ -330,14 +330,14 @@ std::vector<float> buildTrailVertices(const std::vector<Renderer::TrailPoint>& p
 
     vertices.reserve(points.size() * 2 * kTrailFloatsPerVertex);
 
-    for (std::size_t i = 0; i < points.size(); ++i) {
+    for (std::size_t i = 0; i < points.size(); ++i) { // Itera sobre cada punto de la estela para calcular los vértices de la cinta que representa la estela.
         glm::vec2 direction{0.0f};
         if (i == 0) {
-            direction = points[1].position - points[0].position;
+            direction = points[1].position - points[0].position; // Calcula la dirección de avance para el primer punto como la diferencia entre el segundo y el primero.
         } else if (i + 1 == points.size()) {
-            direction = points[i].position - points[i - 1].position;
+            direction = points[i].position - points[i - 1].position; // Calcula la dirección de avance para el último punto como la diferencia entre el último y el penúltimo.
         } else {
-            direction = points[i + 1].position - points[i - 1].position;
+            direction = points[i + 1].position - points[i - 1].position; // Calcula la dirección de avance para los puntos intermedios como la diferencia entre el siguiente y el anterior, obteniendo una aproximación de la dirección de movimiento en ese punto.
         }
 
         const float directionLength = glm::length(direction);
@@ -346,7 +346,7 @@ std::vector<float> buildTrailVertices(const std::vector<Renderer::TrailPoint>& p
         }
 
         const glm::vec2 normal = glm::vec2(-direction.y, direction.x) / directionLength;
-        const float halfWidth = points[i].width * 0.5f;
+        const float halfWidth = points[i].width * 0.5f; // Calcula la normal a la dirección de avance y la normaliza, luego calcula la mitad del ancho de la cinta en ese punto para determinar los bordes izquierdo y derecho de la cinta.
         const glm::vec2 left = points[i].position + normal * halfWidth;
         const glm::vec2 right = points[i].position - normal * halfWidth;
 
@@ -385,6 +385,7 @@ bool Renderer::buildShaderProgram() {
         return false;
     }
 
+    // Obtiene las ubicaciones de los uniformes en el shader program para poder actualizar sus valores más adelante durante el renderizado.
     m_projectionLocation = glGetUniformLocation(m_shaderProgram, "uProjection");
     m_modelLocation = glGetUniformLocation(m_shaderProgram, "uModel");
     m_colorLocation = glGetUniformLocation(m_shaderProgram, "uColor");
@@ -397,6 +398,7 @@ bool Renderer::buildTrailProgram() {
         return false;
     }
 
+    // Obtiene las ubicaciones de los uniformes en el shader program de la estela para poder actualizar sus valores más adelante durante el renderizado.
     m_trailProjectionLocation = glGetUniformLocation(m_trailProgram, "uProjection");
     m_trailColorLocation = glGetUniformLocation(m_trailProgram, "uColor");
     return true;
@@ -408,6 +410,7 @@ bool Renderer::buildTextureProgram() {
         return false;
     }
 
+    // Obtiene las ubicaciones de los uniformes en el shader program de texturas para poder actualizar sus valores más adelante durante el renderizado.
     m_textureProjectionLocation = glGetUniformLocation(m_textureProgram, "uProjection");
     m_textureModelLocation = glGetUniformLocation(m_textureProgram, "uModel");
     m_textureAlphaLocation = glGetUniformLocation(m_textureProgram, "uAlpha");
@@ -421,13 +424,14 @@ bool Renderer::buildMeshProgram() {
         return false;
     }
 
+    // Obtiene las ubicaciones de los uniformes en el shader program de mallas 3D para poder actualizar sus valores más adelante durante el renderizado.
     m_meshProjectionLocation = glGetUniformLocation(m_meshProgram, "uProjection");
     m_meshModelLocation = glGetUniformLocation(m_meshProgram, "uModel");
     m_meshNormalLocation = glGetUniformLocation(m_meshProgram, "uNormalMatrix");
 
     glUseProgram(m_meshProgram);
     glUniform3f(glGetUniformLocation(m_meshProgram, "uLightDirection"),
-                -0.35f, 0.65f, 0.70f);
+                -0.35f, 0.65f, 0.70f); // Dirección de la luz direccional en coordenadas del mundo; se normaliza en el shader.
     glUniform1f(glGetUniformLocation(m_meshProgram, "uAmbient"), 0.38f);
     return true;
 }
@@ -439,7 +443,7 @@ void Renderer::uploadProjection(int screenWidth, int screenHeight) {
     const glm::mat4 projection = glm::ortho(
         0.0f, static_cast<float>(screenWidth),
         0.0f, static_cast<float>(screenHeight),
-        -1000.0f, 1000.0f);
+        -1000.0f, 1000.0f); // Crea una matriz de proyección ortográfica que mapea las coordenadas de pantalla a coordenadas normalizadas de dispositivo (NDC), con el eje Y apuntando hacia arriba y un rango amplio en el eje Z para permitir la profundidad en las mallas 3D.
 
     glUseProgram(m_shaderProgram);
     glUniformMatrix4fv(m_projectionLocation, 1, GL_FALSE, glm::value_ptr(projection));
@@ -466,18 +470,20 @@ bool Renderer::setupGeometry() {
         -1.0f,  1.0f,
          1.0f,  1.0f,
     };
-    uploadMesh(quadVertices, m_rectVAO, m_rectVBO);
+    uploadMesh(quadVertices, m_rectVAO, m_rectVBO); // Sube un quad unitario a un VAO/VBO nuevos para dibujar rectángulos en pantalla.
 
-    uploadTextureQuad(m_textureVAO, m_textureVBO);
+    uploadTextureQuad(m_textureVAO, m_textureVBO); // Sube un quad unitario con coordenadas de textura a un VAO/VBO nuevos para dibujar texturas en pantalla.
 
     // Malla dinámica de la estela: posición (vec2) + alpha (float) por vértice.
     glGenVertexArrays(1, &m_trailVAO);
     glGenBuffers(1, &m_trailVBO);
 
+    // Configura el VAO y VBO de la estela para que pueda recibir datos dinámicos cada frame. Se utiliza GL_DYNAMIC_DRAW porque los datos de la estela cambian con frecuencia.
     glBindVertexArray(m_trailVAO);
     glBindBuffer(GL_ARRAY_BUFFER, m_trailVBO);
     glBufferData(GL_ARRAY_BUFFER, 0, nullptr, GL_DYNAMIC_DRAW);
 
+    // Configura los atributos de vértice para la estela: el primer atributo (location 0) es la posición (vec2) y el segundo atributo (location 1) es el alpha (float). Se calcula el stride en bytes entre los atributos de cada vértice y se habilitan ambos atributos para que puedan ser utilizados en el shader.
     const auto stride = static_cast<GLsizei>(kTrailFloatsPerVertex * sizeof(float));
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, stride, nullptr);
     glEnableVertexAttribArray(0);
@@ -486,7 +492,7 @@ bool Renderer::setupGeometry() {
     glEnableVertexAttribArray(1);
     glBindVertexArray(0);
 
-    // Polígono dinámico 2D para las mitades con silueta por fruta.
+    // Polígono dinámico 2D para las mitades con silueta por fruta. Se genera un VAO/VBO vacío y se rellena cada frame con los vértices de la silueta de la fruta correspondiente.
     glGenVertexArrays(1, &m_polygonVAO);
     glGenBuffers(1, &m_polygonVBO);
     glBindVertexArray(m_polygonVAO);
@@ -496,7 +502,7 @@ bool Renderer::setupGeometry() {
     glEnableVertexAttribArray(0);
     glBindVertexArray(0);
 
-    // Mallas low-poly de las frutas: se generan una vez y se reutilizan.
+    // Mallas low-poly de las frutas: se generan una vez y se reutilizan, pero se suben a la GPU en este paso. Si alguna falla, se considera que las mallas no están listas.
     bool meshesReady = true;
     for (std::size_t i = 0; i < m_meshes.size(); ++i) {
         const MeshData data = makeFruitMesh(static_cast<FruitMeshId>(i));
@@ -518,10 +524,12 @@ bool Renderer::uploadMeshData(const MeshData& data, Mesh& mesh) {
         return false;
     }
 
+    // Crea un VAO, VBO y EBO para la malla 3D y sube los datos de vértices e índices a la GPU. Se configura el VAO para que los atributos de vértice (posición, normal y color) estén correctamente enlazados a los datos en el VBO.
     glGenVertexArrays(1, &mesh.vao);
     glGenBuffers(1, &mesh.vbo);
     glGenBuffers(1, &mesh.ebo);
 
+    // Vincula el VAO para configurar sus atributos de vértice y enlazar los buffers correspondientes.
     glBindVertexArray(mesh.vao);
     glBindBuffer(GL_ARRAY_BUFFER, mesh.vbo);
     glBufferData(GL_ARRAY_BUFFER,
@@ -543,6 +551,7 @@ bool Renderer::uploadMeshData(const MeshData& data, Mesh& mesh) {
                           reinterpret_cast<const void*>(offsetof(MeshVertex, color)));
     glEnableVertexAttribArray(2);
 
+    // Desvincula el VAO para evitar modificaciones accidentales y almacena la cantidad de índices en la malla para su uso posterior durante el renderizado.
     glBindVertexArray(0);
     mesh.indexCount = data.indices.size();
     return mesh.valid();
@@ -563,6 +572,7 @@ void Renderer::drawMesh(FruitMeshId id, const glm::mat4& model) {
         return;
     }
 
+    // Calcula la matriz normal a partir de la matriz modelo para transformar correctamente las normales de los vértices en el shader. La matriz normal se obtiene como la transpuesta de la inversa de la matriz modelo, y se utiliza para mantener la iluminación correcta en las mallas 3D.
     const glm::mat3 normalMatrix = glm::mat3(glm::transpose(glm::inverse(model)));
     glUseProgram(m_meshProgram);
     glUniformMatrix4fv(m_meshModelLocation, 1, GL_FALSE, glm::value_ptr(model));
@@ -581,11 +591,12 @@ Texture Renderer::loadTexture(const std::string& path) {
     int height = 0;
     int channels = 0;
     unsigned char* pixels = stbi_load(path.c_str(), &width, &height, &channels, STBI_rgb_alpha);
-    if (pixels == nullptr) {
+    if (pixels == nullptr) { // Si la carga de la textura falla, se imprime un mensaje de error en la salida estándar de error indicando que no se pudo cargar la textura desde la ruta especificada, y se devuelve un objeto Texture vacío para indicar que no se pudo crear la textura.
         std::cerr << "[Renderer] No se pudo cargar la textura: " << path << std::endl;
         return {};
     }
 
+    // Crea un objeto Texture y configura sus propiedades (ancho, alto e ID de textura) antes de subir los datos de la textura a la GPU. Se genera un ID de textura, se vincula la textura, se carga la imagen en la memoria de la GPU y se generan los mipmaps. Además, se configuran los parámetros de envoltura y filtrado de la textura para controlar cómo se renderiza en pantalla.
     Texture texture;
     texture.width = width;
     texture.height = height;
@@ -611,7 +622,7 @@ void Renderer::destroyTexture(Texture& texture) {
     if (texture.id != 0) {
         glDeleteTextures(1, &texture.id);
     }
-    texture = Texture{};
+    texture = Texture{}; // Reinicia el objeto Texture a un estado vacío para evitar referencias a una textura que ya ha sido eliminada de la GPU.
 }
 
 void Renderer::drawTexture(const Texture& texture, const glm::vec2& center,
@@ -623,6 +634,7 @@ void Renderer::drawTexture(const Texture& texture, const glm::vec2& center,
     glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(center, 0.0f));
     model = glm::scale(model, glm::vec3(size.x * 0.5f, size.y * 0.5f, 1.0f));
 
+    // Configura el shader program de texturas y establece los uniformes necesarios para renderizar la textura en pantalla. Se activa la textura, se vincula al sampler del shader y se dibuja un quad utilizando el VAO previamente configurado para representar la textura en la posición y tamaño deseados.
     glUseProgram(m_textureProgram);
     glUniformMatrix4fv(m_textureModelLocation, 1, GL_FALSE, glm::value_ptr(model));
     glUniform1f(m_textureAlphaLocation, alpha);
@@ -643,7 +655,7 @@ void Renderer::drawCircle(const glm::vec2& center, float radius, const glm::vec3
     glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(center, 0.0f));
     model = glm::scale(model, glm::vec3(radius, radius, 1.0f));
     drawPrimitive(m_circleVAO, m_circleVertexCount, GL_TRIANGLE_FAN, model,
-                  glm::vec4(color, alpha));
+                  glm::vec4(color, alpha)); // Dibuja un círculo utilizando el VAO previamente configurado para representar un círculo unitario, escalando y trasladando el modelo para que se dibuje en la posición y tamaño deseados, y aplicando el color y alpha especificados.
 }
 
 void Renderer::drawRect(const glm::vec2& center, const glm::vec2& size,
@@ -651,7 +663,7 @@ void Renderer::drawRect(const glm::vec2& center, const glm::vec2& size,
     glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(center, 0.0f));
     model = glm::rotate(model, angleRadians, glm::vec3(0.0f, 0.0f, 1.0f));
     model = glm::scale(model, glm::vec3(size.x * 0.5f, size.y * 0.5f, 1.0f));
-    drawPrimitive(m_rectVAO, 4, GL_TRIANGLE_STRIP, model, glm::vec4(color, alpha));
+    drawPrimitive(m_rectVAO, 4, GL_TRIANGLE_STRIP, model, glm::vec4(color, alpha)); // Dibuja un rectángulo utilizando el VAO previamente configurado para representar un quad unitario, escalando, rotando y trasladando el modelo para que se dibuje en la posición, tamaño y orientación deseados, y aplicando el color y alpha especificados.
 }
 
 void Renderer::drawPolygon(const std::vector<glm::vec2>& vertices, const glm::vec2& center,
@@ -661,6 +673,7 @@ void Renderer::drawPolygon(const std::vector<glm::vec2>& vertices, const glm::ve
         return;
     }
 
+    // Calcula el centroide del polígono para usarlo como primer vértice del abanico de triángulos que representará el polígono. El centroide se obtiene sumando las coordenadas de todos los vértices y dividiendo por la cantidad de vértices.
     glm::vec2 centroid{0.0f};
     for (const glm::vec2& vertex : vertices) {
         centroid += vertex;
@@ -684,7 +697,7 @@ void Renderer::drawPolygon(const std::vector<glm::vec2>& vertices, const glm::ve
     model = glm::rotate(model, angleRadians, glm::vec3(0.0f, 0.0f, 1.0f));
     model = glm::scale(model, glm::vec3(scale, scale, 1.0f));
     drawPrimitive(m_polygonVAO, static_cast<unsigned int>(fan.size()), GL_TRIANGLE_FAN,
-                  model, glm::vec4(color, alpha));
+                  model, glm::vec4(color, alpha)); // Dibuja un polígono utilizando el VAO previamente configurado para representar un abanico de triángulos, escalando, rotando y trasladando el modelo para que se dibuje en la posición, tamaño y orientación deseados, y aplicando el color y alpha especificados.
 }
 
 void Renderer::drawTrail(const std::vector<TrailPoint>& points, const glm::vec4& color) {

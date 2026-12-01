@@ -12,6 +12,7 @@ namespace {
 constexpr float kTwoPi = 6.28318530718f;
 }  // namespace
 
+// Integración de Euler semi-implícita para actualizar la posición y velocidad de un cuerpo físico en 2D, aplicando la aceleración y el tiempo delta `dt`. La velocidad se actualiza antes que la posición para mejorar la estabilidad numérica.
 void Physics2D::integrate(PhysicsBody& body, const Vector2D<float>& acceleration, float dt) {
     body.acceleration = acceleration;
 

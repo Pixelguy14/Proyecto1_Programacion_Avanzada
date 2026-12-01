@@ -295,3 +295,14 @@ lance desde `build/` o `build/bin/`.
 - licencia: [MIT](LICENSE)
 
 ---
+
+## Compilar md
+
+```bash
+pandoc Proyecto1_2.md \
+  -o Proyecto_1_Programacion_Avanzada.pdf \
+  --pdf-engine=xelatex \
+  --resource-path=.:Proyecto_1_Programacion_Avanzada \
+  -V geometry:margin=2cm \
+  -V header-includes="\usepackage{graphicx}"
+```

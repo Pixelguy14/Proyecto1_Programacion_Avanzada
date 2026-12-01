@@ -59,7 +59,7 @@ bool Background::init(AssetManager& assets, Renderer& renderer, float width, flo
     bool allLoaded = true;
     for (std::size_t i = 0; i < m_keys.size(); ++i) {
         m_keys[i] = kSceneAssets[i].key;
-        const std::string path = AssetPaths::resolve(kSceneAssets[i].file);
+        const std::string path = AssetPaths::resolve(kSceneAssets[i].file); // Resuelve la ruta completa del archivo de imagen del fondo correspondiente al escenario actual, utilizando la función `AssetPaths::resolve` para buscar el archivo en las rutas de assets configuradas y obtener la ruta absoluta o relativa correcta para cargarlo.
         if (!assets.loadTexture(renderer, m_keys[i], path)) {
             std::cerr << "[Background] Falto cargar el fondo: " << path << std::endl;
             allLoaded = false;
@@ -104,8 +104,8 @@ void Background::render(Renderer& renderer) {
         return;
     }
 
-    const glm::vec2 center{m_width * 0.5f, m_height * 0.5f};
-    const glm::vec2 size{m_width, m_height};
+    const glm::vec2 center{m_width * 0.5f, m_height * 0.5f}; // Calcula el centro de la pantalla en coordenadas de píxeles, dividiendo el ancho y alto de la ventana entre 2, para usarlo como punto de referencia al dibujar los fondos de los escenarios, asegurando que se rendericen centrados en la pantalla independientemente del tamaño de la ventana.
+    const glm::vec2 size{m_width, m_height}; // Define el tamaño de la textura del fondo como un vector 2D que representa el ancho y alto de la ventana, para que al dibujar la textura del fondo se ajuste correctamente al tamaño de la pantalla y cubra toda el área visible.
 
     if (m_hasPrevious) {
         const Texture* previous = m_assets->texture(m_keys[sceneIndex(m_previous)]);

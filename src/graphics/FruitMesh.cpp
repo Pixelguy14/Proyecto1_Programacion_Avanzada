@@ -47,7 +47,7 @@ glm::vec3 mixColor(const glm::vec3& a, const glm::vec3& b, float t) {
 void addTriangle(MeshData& mesh, glm::vec3 a, glm::vec3 b, glm::vec3 c,
                  const glm::vec3& color, const glm::vec3& outwardHint) {
     glm::vec3 cross = glm::cross(b - a, c - a);
-    if (glm::dot(cross, outwardHint) < 0.0f) {
+    if (glm::dot(cross, outwardHint) < 0.0f) { // calcula si la normal del triángulo apunta en contra del vector `outwardHint`, y si es así, intercambia dos vértices para corregir la orientación de la normal y asegurar que todas las caras de la malla tengan una orientación coherente hacia afuera.   
         std::swap(b, c);
         cross = -cross;
     }
@@ -78,7 +78,7 @@ void addQuad(MeshData& mesh, const glm::vec3& a, const glm::vec3& b,
              const glm::vec3& c, const glm::vec3& d, const glm::vec3& color,
              const glm::vec3& outwardHint) {
     addTriangle(mesh, a, b, c, color, outwardHint);
-    addTriangle(mesh, a, c, d, color, outwardHint);
+    addTriangle(mesh, a, c, d, color, outwardHint); // divide el quad en dos triángulos y llama a `addTriangle` para cada uno, asegurando que ambos triángulos tengan la misma normal plana y orientación coherente hacia afuera según el vector `outwardHint`.
 }
 
 /**
@@ -90,7 +90,7 @@ void appendMesh(MeshData& dst, const MeshData& src) {
     const auto offset = static_cast<std::uint32_t>(dst.vertices.size());
     dst.vertices.insert(dst.vertices.end(), src.vertices.begin(), src.vertices.end());
     for (const std::uint32_t index : src.indices) {
-        dst.indices.push_back(index + offset);
+        dst.indices.push_back(index + offset); // Ajusta los índices de la malla origen `src` sumando el desplazamiento `offset` correspondiente al tamaño actual de la malla destino `dst`, para que los índices apunten correctamente a los vértices recién agregados y se mantenga la integridad de la malla combinada.
     }
 }
 
@@ -119,14 +119,14 @@ MeshData makeSphere(int sectors, int stacks, const glm::vec3& scale, float dimpl
             s * std::cos(longitude) * scale.x,
             std::cos(latitude) * scale.y,
             s * std::sin(longitude) * scale.z,
-        };
+        }; // Calcula las coordenadas 3D de un punto en la superficie de la esfera low-poly, aplicando la escala por eje y el hundimiento de los polos según los parámetros proporcionados, utilizando funciones trigonométricas para determinar la posición en función de la latitud y longitud dadas.
     };
 
     for (int i = 0; i < stacks; ++i) {
         const float lat0 = kPi * static_cast<float>(i) / static_cast<float>(stacks);
         const float lat1 = kPi * static_cast<float>(i + 1) / static_cast<float>(stacks);
 
-        for (int j = 0; j < sectors; ++j) {
+        for (int j = 0; j < sectors; ++j) { // Itera sobre cada sector de la esfera, generando los triángulos que forman la superficie de la esfera low-poly, calculando las coordenadas de los vértices y el color correspondiente para cada cara según la latitud y longitud promedio de los vértices del triángulo.
             const float lon0 = kTwoPi * static_cast<float>(j) / static_cast<float>(sectors);
             const float lon1 = kTwoPi * static_cast<float>(j + 1) / static_cast<float>(sectors);
 
@@ -181,7 +181,7 @@ void addCylinder(MeshData& mesh, const glm::vec3& base, const glm::vec3& axis,
         ring1.push_back(base + axis + offset);
     }
 
-    for (int i = 0; i < sides; ++i) {
+    for (int i = 0; i < sides; ++i) { // Itera sobre cada lado del cilindro, generando los quads que forman la superficie lateral del cilindro, calculando el centro de cada cara y el vector radial hacia fuera para asegurar que la orientación de los triángulos sea coherente con la dirección del cilindro.
         const int j = (i + 1) % sides;
         const glm::vec3 faceCenter = (ring0[i] + ring0[j] + ring1[j] + ring1[i]) * 0.25f;
         const glm::vec3 radial = (faceCenter - base) - n * glm::dot(faceCenter - base, n);
@@ -190,7 +190,7 @@ void addCylinder(MeshData& mesh, const glm::vec3& base, const glm::vec3& axis,
 
     if (cap) {
         const glm::vec3 tip = base + axis;
-        for (int i = 0; i < sides; ++i) {
+        for (int i = 0; i < sides; ++i) { // Itera sobre cada lado del cilindro para generar los triángulos que forman la tapa superior del cilindro, conectando el centro de la tapa con los vértices del anillo superior y asegurando que la orientación de los triángulos sea coherente con la dirección del cilindro.
             const int j = (i + 1) % sides;
             addTriangle(mesh, tip, ring1[i], ring1[j], color, n);
         }
@@ -212,8 +212,8 @@ void addCone(MeshData& mesh, const glm::vec3& baseCenter, const glm::vec3& axis,
              float radius, int sides, const glm::vec3& color) {
     const glm::vec3 n = glm::normalize(axis);
     const glm::vec3 reference = std::abs(n.y) < 0.9f ? glm::vec3{0.0f, 1.0f, 0.0f}
-                                                      : glm::vec3{1.0f, 0.0f, 0.0f};
-    const glm::vec3 u = glm::normalize(glm::cross(reference, n));
+                                                      : glm::vec3{1.0f, 0.0f, 0.0f}; // Selecciona un vector de referencia que no esté alineado con el eje del cono para poder calcular un vector perpendicular al eje y definir la orientación del anillo de la base, asegurando que el cálculo de los vértices del cono sea correcto independientemente de la dirección en la que apunte el cono.
+    const glm::vec3 u = glm::normalize(glm::cross(reference, n)); // Calcula un vector perpendicular al eje del cono para definir la orientación del anillo de la base, utilizando un vector de referencia que no esté alineado con el eje del cono y aplicando el producto cruzado para obtener un vector unitario que servirá como base para generar los vértices del anillo de la base.
     const glm::vec3 v = glm::cross(n, u);
     const glm::vec3 tip = baseCenter + axis;
 
@@ -230,7 +230,7 @@ void addCone(MeshData& mesh, const glm::vec3& baseCenter, const glm::vec3& axis,
         const glm::vec3 faceCenter = (tip + ring[i] + ring[j]) / 3.0f;
         const glm::vec3 radial = (faceCenter - baseCenter)
             - n * glm::dot(faceCenter - baseCenter, n);
-        addTriangle(mesh, tip, ring[i], ring[j], color, radial);
+        addTriangle(mesh, tip, ring[i], ring[j], color, radial); // Genera los triángulos que forman la superficie lateral del cono, conectando la punta del cono con los vértices del anillo de la base y calculando el centro de cada cara y el vector radial hacia fuera para asegurar que la orientación de los triángulos sea coherente con la dirección del cono.
     }
 }
 
@@ -294,7 +294,7 @@ MeshData makeBanana() {
         for (int j = 0; j < kSides; ++j) {
             const float angle = kTwoPi * static_cast<float>(j) / static_cast<float>(kSides);
             ring.vertices.push_back(center + side * (std::cos(angle) * radius)
-                                            + up * (std::sin(angle) * radius * 0.92f));
+                                            + up * (std::sin(angle) * radius * 0.92f)); // Genera los vértices de cada anillo de sección poligonal del plátano, calculando la posición de cada vértice alrededor del centro del anillo utilizando un ángulo que se distribuye uniformemente entre los lados del polígono, y aplicando la escala radial para dar forma al plátano curvado.
         }
         rings.push_back(std::move(ring));
     }
@@ -339,6 +339,7 @@ MeshData makeBanana() {
 
 }  // namespace
 
+// Devuelve el color de la piel y de la pulpa de la fruta correspondiente al identificador `id`, utilizando un switch para cada tipo de fruta y devolviendo un objeto `FruitAppearance` que contiene los colores RGB de la piel y la pulpa.
 FruitAppearance fruitAppearance(FruitMeshId id) {
     switch (id) {
         case FruitMeshId::kMelon:
@@ -357,6 +358,7 @@ FruitAppearance fruitAppearance(FruitMeshId id) {
     return {{1.0f, 1.0f, 1.0f}, {1.0f, 1.0f, 1.0f}};
 }
 
+// Calcula la malla low-poly de la fruta correspondiente al identificador `id`, generando la geometría y los colores de cada tipo de fruta mediante funciones específicas para cada caso, como esferas, cilindros, conos y la forma especial del plátano, y devolviendo un objeto `MeshData` que contiene los vértices e índices de la malla resultante.
 MeshData makeFruitMesh(FruitMeshId id) {
     switch (id) {
         case FruitMeshId::kMelon: {
