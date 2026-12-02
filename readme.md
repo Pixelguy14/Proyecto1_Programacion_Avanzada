@@ -111,7 +111,7 @@ Ejecuta el binario generado según tu sistema operativo:
 
 ## Documentación y Licencia
 
-* **Reporte técnico completo:** [`Proyecto_1_Programacion_Avanzada_entregable.pdf`](https://www.google.com/search?q=Proyecto_1_Programacion_Avanzada_entregable.pdf)
+* **Reporte técnico completo:** [`Proyecto_1_Programacion_Avanzada_entregable.pdf`](Proyecto_1_Programacion_Avanzada_entregable.pdf)
 * **Licencia:** Distribuido bajo la licencia [MIT](https://www.google.com/search?q=LICENSE).
 
 ---
